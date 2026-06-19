@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>在理 | AI 发型决策助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg1: #f4ede4;
+      --bg2: #e8ddd0;
+      --txt: #2a1a12;
+      --muted: #6f5648;
+      --accent: #a86b52;
+      --accent2: #5c3428;
+      --sage: #7a8b74;
+      --sage-deep: #4a5a46;
+      --cream: #fff9f2;
+      --glass: rgba(255, 250, 244, 0.48);
+      --glass2: rgba(255, 248, 240, 0.72);
+      --line: rgba(92, 62, 44, 0.12);
+      --shadow: 0 28px 70px rgba(72, 44, 28, 0.14);
+      --radius: 32px;
+      --content: 1160px;
+      --font-display: "Cormorant Garamond", "Songti SC", "SimSun", serif;
+      --font-body: "Literata", "PingFang SC", "Microsoft YaHei", serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--txt);
+      overflow-x: hidden;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(168, 107, 82, 0.22), transparent 26%),
+        radial-gradient(circle at 88% 12%, rgba(122, 139, 116, 0.2), transparent 24%),
+        radial-gradient(circle at 50% 92%, rgba(255, 255, 255, 0.35), transparent 28%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .blob-bg {
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 58% 42% 52% 48% / 42% 58% 42% 58%;
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.88), transparent 18%),
+        radial-gradient(circle at 70% 72%, rgba(168, 107, 82, 0.18), transparent 34%),
+        linear-gradient(145deg, rgba(255, 248, 242, 0.88), rgba(168, 107, 82, 0.12));
+      box-shadow:
+        inset 18px 18px 24px rgba(255, 255, 255, 0.82),
+        inset -16px -20px 28px rgba(126, 86, 63, 0.1),
+        0 24px 60px rgba(88, 53, 35, 0.1);
+      animation: drift 18s ease-in-out infinite;
+      filter: blur(0.3px);
+    }
+    .blob-bg.a { width: 32rem; height: 32rem; right: -9rem; top: -8rem; }
+    .blob-bg.b {
+      width: 28rem; height: 28rem; left: -10rem; bottom: -8rem;
+      animation-delay: -9s;
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.88), transparent 18%),
+        radial-gradient(circle at 70% 72%, rgba(122, 139, 116, 0.2), transparent 34%),
+        linear-gradient(145deg, rgba(255, 248, 242, 0.88), rgba(122, 139, 116, 0.12));
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(16px) rotate(6deg); }
+    }
+
+    .shell {
+      width: min(var(--content), calc(100% - 28px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 0 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 50px; height: 50px; border-radius: 50%;
+      background:
+        radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.94), transparent 18%),
+        radial-gradient(circle at 68% 72%, rgba(168, 107, 82, 0.36), transparent 34%),
+        linear-gradient(145deg, rgba(255, 249, 242, 0.9), rgba(219, 191, 170, 0.7));
+      box-shadow:
+        inset 10px 10px 18px rgba(255, 255, 255, 0.82),
+        inset -12px -12px 18px rgba(118, 78, 56, 0.14),
+        0 14px 24px rgba(96, 57, 39, 0.16);
+      position: relative;
+    }
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.74);
+      border-radius: 44% 56% 54% 46% / 42% 48% 52% 58%;
+      transform: rotate(-12deg);
+    }
+    .brand strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent2);
+    }
+    .brand span { display: block; margin-top: 3px; color: var(--muted); font-size: 0.82rem; }
+
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav a {
+      padding: 10px 15px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      background: rgba(255, 250, 244, 0.44);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.46);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.68);
+      transition: color 0.2s, transform 0.2s;
+    }
+    .nav a:hover { color: var(--accent2); transform: translateY(-1px); }
+
+    .glass {
+      background: linear-gradient(180deg, var(--glass2), var(--glass));
+      border: 1px solid rgba(255, 255, 255, 0.46);
+      backdrop-filter: blur(24px);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.72), var(--shadow);
+      border-radius: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+    .glass::before {
+      content: "";
+      position: absolute;
+      left: -6%;
+      top: -10%;
+      width: 42%;
+      height: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.46), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255, 250, 244, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      color: var(--accent2);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8), 0 16px 24px rgba(94, 58, 39, 0.08);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.78rem;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--sage), var(--sage-deep));
+      box-shadow: 0 0 0 6px rgba(122, 139, 116, 0.12);
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      font-family: var(--font-display);
+      font-weight: 600;
+    }
+    h1 { font-size: clamp(2.8rem, 6vw, 5.6rem); max-width: 9ch; margin-top: 20px; }
+    h2 { font-size: clamp(2rem, 4.2vw, 3.6rem); }
+
+    p { color: var(--muted); line-height: 1.85; margin: 0; }
+    .subtitle { font-size: clamp(1.02rem, 2vw, 1.2rem); max-width: 34rem; margin-top: 20px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      text-decoration: none;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.primary {
+      color: #fff8f0;
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.2), transparent 20%),
+        linear-gradient(145deg, #d18b72, var(--accent2));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 18px 26px rgba(107, 57, 44, 0.22),
+        0 5px 0 rgba(92, 46, 36, 0.22);
+    }
+    .btn.secondary {
+      color: var(--txt);
+      background: rgba(255, 250, 244, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), 0 14px 22px rgba(95, 56, 39, 0.08);
+    }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      min-height: 44px;
+      padding: 0 16px;
+      font-size: 0.9rem;
+    }
+
+    section { padding: 24px 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .section-head p { max-width: 28rem; font-size: 0.96rem; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      padding: 16px 0 34px;
+    }
+    .hero-copy {
+      padding: 38px;
+      min-height: 680px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+    .mini {
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255, 251, 246, 0.74), rgba(255, 246, 239, 0.36));
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), 0 16px 26px rgba(96, 62, 39, 0.08);
+    }
+    .mini span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .mini strong { display: block; font-size: 1rem; line-height: 1.58; margin-top: 8px; color: var(--txt); font-weight: 500; }
+    .hero-note {
+      margin-top: 26px;
+      padding: 18px 20px;
+      border-radius: 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: linear-gradient(180deg, rgba(122, 139, 116, 0.14), rgba(255, 255, 255, 0.16));
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.66);
+      color: var(--sage-deep);
+      line-height: 1.76;
+    }
+    .hero-note strong { display: block; color: var(--txt); margin-bottom: 4px; }
+
+    .hero-art {
+      min-height: 680px;
+      padding: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+    }
+    .stage { position: relative; width: min(100%, 420px); height: 600px; }
+    .orb {
+      position: absolute;
+      border-radius: 58% 42% 52% 48% / 42% 58% 42% 58%;
+      background:
+        radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.9), transparent 18%),
+        radial-gradient(circle at 70% 72%, rgba(168, 107, 82, 0.22), transparent 34%),
+        linear-gradient(145deg, rgba(255, 249, 242, 0.88), rgba(168, 107, 82, 0.18));
+      box-shadow:
+        inset 16px 16px 24px rgba(255, 255, 255, 0.84),
+        inset -16px -18px 26px rgba(126, 86, 63, 0.14),
+        0 36px 80px rgba(88, 53, 35, 0.12);
+      animation: drift 13s ease-in-out infinite;
+    }
+    .orb.a { width: 240px; height: 240px; left: 4px; top: 24px; }
+    .orb.b {
+      width: 160px; height: 160px; right: 10px; top: 56px; animation-delay: -4s;
+      background:
+        radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.9), transparent 18%),
+        radial-gradient(circle at 70% 72%, rgba(122, 139, 116, 0.24), transparent 34%),
+        linear-gradient(145deg, rgba(255, 249, 242, 0.88), rgba(122, 139, 116, 0.18));
+    }
+    .orb.c { width: 200px; height: 200px; left: 34px; bottom: 52px; animation-delay: -8s; }
+
+    .device {
+      position: absolute;
+      inset: 80px 32px 60px 38px;
+      border-radius: 34px;
+      padding: 18px;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(255, 251, 246, 0.64), rgba(255, 245, 237, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(26px);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), 0 34px 70px rgba(78, 46, 29, 0.12);
+      transform: rotateY(-10deg) rotateX(5deg);
+    }
+    .device-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.78rem; margin-bottom: 14px; }
+    .device-box {
+      min-height: 390px;
+      padding: 16px;
+      border-radius: 28px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.8), transparent 20%),
+        linear-gradient(180deg, rgba(255, 250, 244, 0.82), rgba(239, 226, 213, 0.72));
+      box-shadow: inset 12px 12px 20px rgba(255, 255, 255, 0.76), inset -12px -14px 24px rgba(121, 80, 57, 0.1);
+    }
+    .device-card {
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: rgba(255, 250, 244, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), 0 14px 24px rgba(86, 53, 36, 0.07);
+    }
+    .device-card h3 { font-size: 1.35rem; margin-bottom: 6px; }
+    .device-card p { font-size: 0.92rem; }
+
+    .scene {
+      margin-top: 16px;
+      min-height: 240px;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.82), transparent 24%),
+        linear-gradient(180deg, #efe4d8, #e3d2c3);
+      box-shadow: inset 12px 12px 18px rgba(255, 255, 255, 0.72), inset -12px -12px 24px rgba(116, 79, 59, 0.08);
+    }
+
+    .avatar { width: 210px; height: 228px; position: relative; margin: 16px auto 0; }
+    .hair, .face, .ear, .brow, .eye, .nose, .mouth, .neck, .shoulder { position: absolute; }
+    .hair {
+      left: 50%;
+      transform: translateX(-50%);
+      top: 8px;
+      background: linear-gradient(180deg, #4f3125, #261610);
+      transition: all 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+      box-shadow: 0 10px 18px rgba(38, 22, 16, 0.18);
+    }
+    .hair.long-soft {
+      width: 170px; height: 166px;
+      border-radius: 48% 52% 52% 48% / 36% 36% 64% 64%;
+      clip-path: path("M26,34 C38,4 134,4 150,40 C158,56 160,114 148,146 C138,170 112,190 84,194 C54,190 28,168 20,140 C12,114 18,60 26,34 Z");
+    }
+    .hair.medium-curtain {
+      width: 164px; height: 142px;
+      border-radius: 50% 50% 42% 58% / 42% 58% 30% 70%;
+      clip-path: ellipse(49% 48% at 50% 42%);
+    }
+    .hair.short-clean {
+      width: 146px; height: 100px;
+      border-radius: 50% 50% 34% 66% / 66% 54% 24% 34%;
+      clip-path: ellipse(48% 45% at 50% 44%);
+    }
+    .hair.wavy-layer {
+      width: 158px; height: 130px;
+      border-radius: 46% 54% 50% 50% / 38% 42% 58% 62%;
+    }
+    .face {
+      left: 50%;
+      transform: translateX(-50%);
+      top: 62px;
+      width: 118px; height: 144px;
+      background: linear-gradient(180deg, #f5ceb8, #ebb394);
+      transition: border-radius 0.4s ease;
+    }
+    .face.round { border-radius: 50% 50% 46% 46% / 42% 42% 54% 54%; }
+    .face.oval { border-radius: 48% 48% 42% 42% / 36% 36% 58% 58%; }
+    .face.square { border-radius: 34% 34% 30% 30% / 28% 28% 46% 46%; }
+    .ear { top: 120px; width: 16px; height: 26px; border-radius: 50%; background: #efc0a8; }
+    .ear.left { left: 38px; }
+    .ear.right { right: 38px; }
+    .brow { top: 102px; width: 18px; height: 4px; border-radius: 8px; background: rgba(83, 50, 37, 0.64); }
+    .brow.left { left: 84px; transform: rotate(-8deg); }
+    .brow.right { right: 84px; transform: rotate(8deg); }
+    .eye { top: 116px; width: 14px; height: 9px; border-bottom: 2.4px solid #4e3528; border-radius: 0 0 12px 12px; }
+    .eye.left { left: 86px; }
+    .eye.right { right: 86px; }
+    .nose {
+      left: 50%; top: 126px; transform: translateX(-50%);
+      width: 8px; height: 18px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(222, 151, 121, 0), rgba(219, 153, 126, 0.54));
+    }
+    .mouth {
+      left: 50%; top: 154px; width: 36px; height: 14px;
+      transform: translateX(-50%);
+      border-bottom: 2px solid rgba(149, 82, 85, 0.68);
+      border-radius: 0 0 24px 24px;
+    }
+    .neck {
+      left: 50%; bottom: 28px; transform: translateX(-50%);
+      width: 36px; height: 46px; border-radius: 16px;
+      background: linear-gradient(180deg, #efbea6, #dfa687);
+    }
+    .shoulder {
+      left: 50%; bottom: -8px; transform: translateX(-50%);
+      width: 182px; height: 86px;
+      border-radius: 54% 46% 22% 22% / 88% 88% 12% 12%;
+      background: linear-gradient(180deg, #b49882, #826b5c);
+    }
+
+    .device-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .device-tags span, .tag, .summary-chip {
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: rgba(255, 250, 244, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), 0 14px 24px rgba(86, 53, 36, 0.07);
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .process { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .card, .step, .control-panel, .result-panel, .page-mock {
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255, 250, 244, 0.56), rgba(255, 244, 236, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.46);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.74), var(--shadow);
+      backdrop-filter: blur(24px);
+    }
+    .card::before, .step::before {
+      content: "";
+      position: absolute;
+      right: -20px; bottom: -18px;
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.24), transparent 68%);
+    }
+
+    .metric { min-height: 170px; display: flex; flex-direction: column; gap: 8px; }
+    .metric small, .feature-copy small, .step small, .story label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .metric strong {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      line-height: 1;
+      color: var(--accent2);
+      margin-top: 6px;
+    }
+
+    .feature {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-top: 18px;
+    }
+    .feature-visual {
+      min-height: 260px;
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.74), transparent 20%),
+        linear-gradient(180deg, rgba(255, 248, 241, 0.54), rgba(226, 212, 198, 0.32));
+      border: 1px solid rgba(255, 255, 255, 0.54);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), inset -10px -12px 22px rgba(124, 83, 57, 0.08);
+    }
+    .feature-visual .core {
+      position: absolute;
+      inset: 26px;
+      border-radius: 24px;
+      border: 1px dashed rgba(120, 86, 63, 0.18);
+    }
+    .pill {
+      position: absolute;
+      padding: 11px 15px;
+      border-radius: 999px;
+      background: rgba(255, 249, 244, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.84), 0 14px 24px rgba(95, 56, 39, 0.08);
+      animation: lift 6s ease-in-out infinite;
+      font-size: 0.88rem;
+    }
+    .pill.p1 { top: 34px; left: 26px; }
+    .pill.p2 { top: 98px; right: 26px; animation-delay: -2s; }
+    .pill.p3 { left: 46px; bottom: 32px; animation-delay: -4s; }
+    @keyframes lift {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .feature-copy h3 { font-size: 1.75rem; margin: 10px 0; }
+    .feature-copy ul {
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .feature-copy li {
+      padding: 13px 15px;
+      border-radius: 18px;
+      background: rgba(255, 249, 243, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8);
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .step { min-height: 210px; }
+    .step strong {
+      display: inline-flex;
+      width: 38px; height: 38px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-bottom: 14px;
+      color: #fff8ef;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      background: linear-gradient(145deg, #d18b72, var(--accent2));
+      box-shadow: 0 14px 20px rgba(109, 59, 46, 0.2);
+    }
+    .step h3 { font-size: 1.25rem; margin-bottom: 10px; }
+
+    .simulator { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 20px; }
+    .control-group + .control-group { margin-top: 18px; }
+    .control-group h3 { font-size: 1.05rem; margin-bottom: 10px; }
+    .chip-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 11px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+      color: var(--txt);
+      background: rgba(255, 250, 244, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), 0 14px 24px rgba(86, 53, 36, 0.07);
+      font: inherit;
+      font-size: 0.9rem;
+    }
+    .chip.active {
+      color: #fff7ef;
+      background: linear-gradient(145deg, #d18b72, var(--accent2));
+      border-color: transparent;
+      box-shadow: 0 16px 24px rgba(109, 59, 46, 0.22), 0 5px 0 rgba(90, 46, 35, 0.24);
+      transform: translateY(-2px);
+    }
+
+    .wizard-progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .wizard-dot {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(92, 62, 44, 0.12);
+      overflow: hidden;
+    }
+    .wizard-dot span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--sage), var(--accent));
+      transition: width 0.4s ease;
+    }
+    .wizard-dot.done span { width: 100%; }
+    .wizard-dot.current span { width: 50%; }
+
+    .wizard-step { display: none; animation: fadeIn 0.4s ease; }
+    .wizard-step.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .wizard-nav { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+    .scenario-note {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(122, 139, 116, 0.14), rgba(255, 255, 255, 0.16));
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.66);
+    }
+    .scenario-note small { display: block; font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+
+    .result-panel { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 20px; align-items: stretch; }
+    .result-visual {
+      min-height: 420px;
+      border-radius: 28px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.74), transparent 18%),
+        linear-gradient(180deg, rgba(248, 239, 229, 0.88), rgba(229, 214, 198, 0.82));
+      box-shadow: inset 14px 14px 24px rgba(255, 255, 255, 0.74), inset -12px -16px 28px rgba(122, 79, 58, 0.12);
+    }
+    .result-badge {
+      position: absolute;
+      left: 18px; top: 18px;
+      z-index: 2;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(255, 250, 244, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82);
+    }
+    .result-visual .avatar { width: 260px; height: 280px; margin: 60px auto 0; z-index: 1; position: relative; }
+    .result-visual .hair { top: 14px; }
+    .result-visual .hair.long-soft { width: 198px; height: 186px; }
+    .result-visual .face { top: 76px; width: 128px; height: 156px; }
+    .result-visual .ear { top: 148px; }
+    .result-visual .ear.left { left: 44px; }
+    .result-visual .ear.right { right: 44px; }
+    .result-visual .brow { top: 130px; }
+    .result-visual .brow.left { left: 98px; }
+    .result-visual .brow.right { right: 98px; }
+    .result-visual .eye { top: 146px; }
+    .result-visual .eye.left { left: 100px; }
+    .result-visual .eye.right { right: 100px; }
+    .result-visual .nose { top: 158px; }
+    .result-visual .mouth { top: 188px; }
+    .result-visual .neck { bottom: 36px; height: 58px; }
+    .result-visual .shoulder { bottom: -2px; width: 224px; height: 104px; }
+
+    .result-copy { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .result-copy h3 { font-size: 1.9rem; margin-top: 6px; }
+    .demo-summary { display: flex; gap: 8px; flex-wrap: wrap; }
+    .point-list { display: grid; gap: 10px; }
+    .point {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 249, 243, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8);
+      line-height: 1.75;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .point strong { display: block; margin-bottom: 4px; color: var(--txt); }
+
+    .rec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .rec-card {
+      padding: 16px;
+      border-radius: 22px;
+      cursor: pointer;
+      transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s;
+      background: rgba(255, 250, 244, 0.5);
+      border: 2px solid transparent;
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), 0 14px 24px rgba(86, 53, 36, 0.07);
+    }
+    .rec-card:hover { transform: translateY(-3px); }
+    .rec-card.active {
+      border-color: var(--accent);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.82), 0 20px 32px rgba(109, 59, 46, 0.16);
+    }
+    .rec-card h4 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 6px; }
+    .rec-card p { font-size: 0.85rem; line-height: 1.65; }
+    .rec-card .rec-reason {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--sage-deep);
+    }
+
+    .export-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      align-items: center;
+    }
+    .saved-count {
+      font-size: 0.88rem;
+      color: var(--sage-deep);
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(122, 139, 116, 0.12);
+    }
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: var(--accent2);
+      color: #fff8f0;
+      font-size: 0.9rem;
+      box-shadow: 0 20px 40px rgba(92, 46, 36, 0.3);
+      z-index: 10000;
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .story { min-height: 250px; display: flex; flex-direction: column; gap: 12px; }
+    .story h3 { font-size: 1.5rem; }
+    .timeline { display: grid; gap: 10px; margin-top: 6px; }
+    .timeline-item {
+      padding: 13px 15px;
+      border-radius: 18px;
+      background: rgba(255, 249, 243, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8);
+      line-height: 1.75;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .timeline-item strong { display: block; margin-bottom: 3px; color: var(--txt); }
+
+    .pages-showcase { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .page-mock { padding: 16px; min-height: 200px; display: flex; flex-direction: column; gap: 10px; }
+    .page-mock .mock-screen {
+      flex: 1;
+      min-height: 120px;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.7), transparent 22%),
+        linear-gradient(180deg, rgba(239, 228, 216, 0.9), rgba(220, 205, 188, 0.8));
+      box-shadow: inset 8px 8px 14px rgba(255, 255, 255, 0.7), inset -8px -8px 14px rgba(116, 79, 59, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+    .page-mock h4 { font-family: var(--font-display); font-size: 1.05rem; margin: 0; }
+    .page-mock p { font-size: 0.82rem; line-height: 1.6; }
+
+    .footer {
+      padding: 24px 0 54px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+    .footer-note { font-size: 0.88rem; max-width: 42rem; }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.82s ease, transform 0.82s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .hero, .feature, .simulator, .result-panel, .story-grid { grid-template-columns: 1fr; }
+      .grid-4, .pages-showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .process, .rec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-copy, .hero-art { min-height: auto; }
+      .stage { height: 540px; }
+    }
+    @media (max-width: 720px) {
+      .shell { width: min(var(--content), calc(100% - 18px)); }
+      .nav { display: none; }
+      .hero-copy, .hero-art, .card, .step, .control-panel, .result-panel { padding: 18px; }
+      .stats, .grid-3, .grid-4, .process, .footer, .rec-grid, .pages-showcase { grid-template-columns: 1fr; }
+      .result-panel { grid-template-columns: 1fr; }
+      h1 { max-width: 100%; }
+      .device { inset: 70px 14px 42px 14px; transform: none; }
+      .stage { height: 500px; }
+      .section-head { flex-direction: column; align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob-bg a"></div>
+  <div class="blob-bg b"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div>
+          <strong>在理 ZAILI</strong>
+          <span>AI 发型决策助手 · 互动 Demo</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#intro">产品介绍</a>
+        <a href="#features">核心功能</a>
+        <a href="#simulator">场景模拟</a>
+        <a href="#story">用户场景</a>
+        <a href="#pages">页面示意</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 产品介绍 -->
+      <section class="hero" id="intro">
+        <article class="glass hero-copy fade-up">
+          <div>
+            <div class="eyebrow">Organic · 自然有机风格</div>
+            <h1>先测一测，<br>你适合<br>什么发型。</h1>
+            <p class="subtitle">「在理」不是娱乐型换发型滤镜，而是 AI 发型决策助手。通过轻量问答梳理你的脸型、发量与风格偏好，生成多个适合的发型方向与效果图，帮你在理发前做出更稳的决定。</p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#simulator">开始体验互动模拟</a>
+              <a class="btn secondary" href="#features">查看核心功能</a>
+            </div>
+            <div class="stats">
+              <div class="mini"><span>痛点</span><strong>不知道什么发型适合自己，也说不清怎么和理发师表达。</strong></div>
+              <div class="mini"><span>解法</span><strong>先问答、再推荐、再生成效果图，让模糊偏好变成明确方向。</strong></div>
+              <div class="mini"><span>价值</span><strong>减少翻车风险，降低沟通压力，让理发前的决策更安心。</strong></div>
+            </div>
+          </div>
+          <div class="hero-note">
+            <div style="font-size:1.25rem;">◌</div>
+            <div><strong>一句话定义</strong>「在理」以问答驱动、以 AI 发型图为核心结果，服务的是「做决定」，而不只是「看特效」。</div>
+          </div>
+        </article>
+
+        <aside class="glass hero-art fade-up">
+          <div class="stage">
+            <div class="orb a"></div>
+            <div class="orb b"></div>
+            <div class="orb c"></div>
+            <div class="device">
+              <div class="device-top"><span>09:41</span><span>在理 · 预览</span></div>
+              <div class="device-box">
+                <div class="device-card">
+                  <h3>今天想换个什么感觉？</h3>
+                  <p>先不用自拍。回答几个轻量问题，「在理」会给你更适合自己的发型方向和可参考的效果图。</p>
+                </div>
+                <div class="scene">
+                  <div class="avatar">
+                    <div class="hair long-soft"></div>
+                    <div class="ear left"></div><div class="ear right"></div>
+                    <div class="face oval"></div>
+                    <div class="brow left"></div><div class="brow right"></div>
+                    <div class="eye left"></div><div class="eye right"></div>
+                    <div class="nose"></div><div class="mouth"></div>
+                    <div class="neck"></div><div class="shoulder"></div>
+                  </div>
+                </div>
+                <div class="device-tags">
+                  <span>问答驱动</span><span>多方向推荐</span><span>效果图预览</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 用户痛点 -->
+      <section>
+        <div class="section-head fade-up">
+          <div>
+            <div class="eyebrow">为什么需要它</div>
+            <h2>把「发型犹豫症」<br>变成一个可被 AI 接住的真实问题。</h2>
+          </div>
+          <p>很多人不是没有审美，而是缺少一个低压力、低试错、可参考的决策过程。</p>
+        </div>
+        <div class="grid-3">
+          <article class="card metric fade-up"><small>01 · 选择困难</small><strong>看不准</strong><p>喜欢的发型很多，但很难知道哪个真的更适合自己。</p></article>
+          <article class="card metric fade-up"><small>02 · 沟通障碍</small><strong>说不清</strong><p>很多用户只能说「差不多就行」，最后结果却偏离预期。</p></article>
+          <article class="card metric fade-up"><small>03 · 试错成本</small><strong>翻车痛</strong><p>发型不是滤镜，剪坏、烫坏都意味着现实成本和情绪成本。</p></article>
+        </div>
+      </section>
+
+      <!-- 核心功能 -->
+      <section id="features">
+        <div class="section-head fade-up">
+          <div>
+            <div class="eyebrow">核心功能</div>
+            <h2>第一版不做大而全，<br>只把决策这件事做深做准。</h2>
+          </div>
+          <p>聚焦「帮用户做决定」，不把预约、交易、平台化能力提前摊太开。</p>
+        </div>
+        <div class="grid-4">
+          <article class="card fade-up"><div class="feature-copy"><small>功能一</small><h3>问答建档</h3><p>通过轻量提问建立脸型、发量和风格偏好的基础画像。</p></div></article>
+          <article class="card fade-up"><div class="feature-copy"><small>功能二</small><h3>AI 发型推荐</h3><p>不是只给一个答案，而是提供多个方向并解释适配原因。</p></div></article>
+          <article class="card fade-up"><div class="feature-copy"><small>功能三</small><h3>效果图生成</h3><p>让用户直观看到潜在发型效果，减少脑补和不确定。</p></div></article>
+          <article class="card fade-up"><div class="feature-copy"><small>功能四</small><h3>保存与带走</h3><p>把线上选择自然延伸到线下沟通和实际理发。</p></div></article>
+        </div>
+        <article class="card feature fade-up">
+          <div class="feature-visual">
+            <div class="core"></div>
+            <div class="pill p1">脸型认知</div>
+            <div class="pill p2">发量状态</div>
+            <div class="pill p3">风格偏好</div>
+          </div>
+          <div class="feature-copy">
+            <small>差异化亮点</small>
+            <h3>不是「试几个发型玩玩」，而是「先理解你，再给你一个更稳的方向」。</h3>
+            <p>普通工具更像把模板贴到脸上，「在理」保留了判断逻辑、推荐理由和后续沟通价值。</p>
+            <ul>
+              <li>先理解，再推荐：结果背后有解释，而不是随机视觉效果。</li>
+              <li>先减压，再进入：问答式入口比一上来自拍更轻松。</li>
+              <li>先拿结果，再去现实：结果页天然可以成为理发沟通素材。</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- 核心流程 -->
+      <section>
+        <div class="section-head fade-up">
+          <div>
+            <div class="eyebrow">用户流程</div>
+            <h2>四步之内，<br>把模糊想法变成可执行选择。</h2>
+          </div>
+          <p>流程被刻意控制在 4 步内——用户要的不是更多按钮，而是一个足够快、足够稳的判断过程。</p>
+        </div>
+        <div class="process">
+          <article class="step fade-up"><strong>1</strong><small>进入产品</small><h3>一句话打动</h3><p>「不知道自己适合什么发型？先测一测。」让用户第一眼就知道这不是普通滤镜。</p></article>
+          <article class="step fade-up"><strong>2</strong><small>完成问答</small><h3>低压力输入</h3><p>通过几个问题建立偏好轮廓，不要求先拍照，也不制造被分析的压力。</p></article>
+          <article class="step fade-up"><strong>3</strong><small>得到推荐</small><h3>多方向呈现</h3><p>系统给出多个发型方向，并解释每一种方案为什么更适合。</p></article>
+          <article class="step fade-up"><strong>4</strong><small>带去现实</small><h3>结果可沟通</h3><p>用户能把结果收藏、导出、拿给理发师，真正降低沟通误差和翻车风险。</p></article>
+        </div>
+      </section>
+
+      <!-- 互动场景模拟 -->
+      <section id="simulator">
+        <div class="section-head fade-up">
+          <div>
+            <div class="eyebrow">互动场景模拟</div>
+            <h2>体验完整的<br>问答 → 推荐 → 效果图流程。</h2>
+          </div>
+          <p>完成下方问答后，系统将生成 3 个推荐方向。点击卡片切换预览，收藏后可模拟导出参考图。</p>
+        </div>
+
+        <div class="simulator">
+          <div class="control-panel fade-up">
+            <div class="wizard-progress" id="wizardProgress">
+              <div class="wizard-dot current"><span></span></div>
+              <div class="wizard-dot"><span></span></div>
+              <div class="wizard-dot"><span></span></div>
+              <div class="wizard-dot"><span></span></div>
+              <div class="wizard-dot"><span></span></div>
+            </div>
+
+            <div class="wizard-step active" data-step="0">
+              <div class="control-group">
+                <h3>① 你觉得自己的脸型更接近哪一种？</h3>
+                <div class="chip-wrap" data-group="face">
+                  <button class="chip active" data-value="oval">鹅蛋脸</button>
+                  <button class="chip" data-value="round">圆脸</button>
+                  <button class="chip" data-value="square">方脸</button>
+                </div>
+              </div>
+            </div>
+            <div class="wizard-step" data-step="1">
+              <div class="control-group">
+                <h3>② 你的发量大致是什么状态？</h3>
+                <div class="chip-wrap" data-group="volume">
+                  <button class="chip active" data-value="normal">正常</button>
+                  <button class="chip" data-value="low">偏少</button>
+                  <button class="chip" data-value="high">偏多</button>
+                </div>
+              </div>
+            </div>
+            <div class="wizard-step" data-step="2">
+              <div class="control-group">
+                <h3>③ 可接受的长度变化是？</h3>
+                <div class="chip-wrap" data-group="length">
+                  <button class="chip active" data-value="medium">中等 · 锁骨附近</button>
+                  <button class="chip" data-value="short">偏短 · 耳下以上</button>
+                  <button class="chip" data-value="long">偏长 · 肩下</button>
+                </div>
+              </div>
+            </div>
+            <div class="wizard-step" data-step="3">
+              <div class="control-group">
+                <h3>④ 这次你更想要什么感觉？</h3>
+                <div class="chip-wrap" data-group="style">
+                  <button class="chip active" data-value="soft">温柔松弛</button>
+                  <button class="chip" data-value="clean">清爽利落</button>
+                  <button class="chip" data-value="stylish">时髦显脸小</button>
+                </div>
+              </div>
+            </div>
+            <div class="wizard-step" data-step="4">
+              <div class="control-group">
+                <h3>⑤ 是否接受烫染或明显造型调整？</h3>
+                <div class="chip-wrap" data-group="change">
+                  <button class="chip active" data-value="mild">轻微层次即可</button>
+                  <button class="chip" data-value="perm">可以接受烫发</button>
+                  <button class="chip" data-value="color">想尝试染发</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="wizard-nav">
+              <button class="btn ghost" id="prevBtn" disabled>上一步</button>
+              <button class="btn primary" id="nextBtn">下一步</button>
+            </div>
+
+            <div class="scenario-note">
+              <small>当前场景</small>
+              <p id="scenarioText">你更在意温柔、自然和不翻车，希望在真正走进理发店之前，先看到一个稳妥又有把握的方向。</p>
+            </div>
+          </div>
+
+          <div class="result-panel fade-up">
+            <div class="result-visual">
+              <div class="result-badge" id="badgeText">等待问答完成…</div>
+              <div class="avatar">
+                <div class="hair long-soft" id="resultHair"></div>
+                <div class="ear left"></div><div class="ear right"></div>
+                <div class="face oval" id="resultFace"></div>
+                <div class="brow left"></div><div class="brow right"></div>
+                <div class="eye left"></div><div class="eye right"></div>
+                <div class="nose"></div><div class="mouth"></div>
+                <div class="neck"></div><div class="shoulder"></div>
+              </div>
+            </div>
+            <div class="result-copy">
+              <div>
+                <small id="resultLabel">推荐预览</small>
+                <h3 id="resultTitle">完成问答后查看推荐</h3>
+                <p id="resultDescription">请按左侧步骤完成 5 道轻量问题，系统将为你生成 3 个适合的发型方向，并附推荐理由与沟通提示。</p>
+              </div>
+              <div class="demo-summary" id="tagContainer">
+                <span class="summary-chip">修饰轮廓</span>
+                <span class="summary-chip">提升轻盈感</span>
+                <span class="summary-chip">适合日常通勤</span>
+              </div>
+              <div class="point-list">
+                <div class="point"><strong>推荐理由</strong><span id="reasonOne">—</span></div>
+                <div class="point"><strong>沟通提示</strong><span id="reasonTwo">—</span></div>
+                <div class="point"><strong>参考说明</strong><span id="reasonThree">效果图仅供决策参考，实际效果因发质、头型与理发师手法而异。</span></div>
+              </div>
+
+              <div class="rec-grid" id="recGrid" style="display:none;">
+                <div class="rec-card active" data-rec="0">
+                  <h4 id="rec0Title">—</h4>
+                  <p id="rec0Desc">—</p>
+                  <div class="rec-reason" id="rec0Reason">—</div>
+                </div>
+                <div class="rec-card" data-rec="1">
+                  <h4 id="rec1Title">—</h4>
+                  <p id="rec1Desc">—</p>
+                  <div class="rec-reason" id="rec1Reason">—</div>
+                </div>
+                <div class="rec-card" data-rec="2">
+                  <h4 id="rec2Title">—</h4>
+                  <p id="rec2Desc">—</p>
+                  <div class="rec-reason" id="rec2Reason">—</div>
+                </div>
+              </div>
+
+              <div class="export-bar" id="exportBar" style="display:none;">
+                <button class="btn secondary" id="saveBtn">♡ 收藏当前方案</button>
+                <button class="btn primary" id="exportBtn">导出参考图</button>
+                <span class="saved-count" id="savedCount">已收藏 0 个方案</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 用户场景 -->
+      <section id="story">
+        <div class="section-head fade-up">
+          <div>
+            <div class="eyebrow">用户场景</div>
+            <h2>服务的不只是「变好看」，<br>也服务那些难开口、怕翻车的时刻。</h2>
+          </div>
+          <p>只要产品真的进入理发前的真实决策场景，它就不再只是概念页面，而会成为用户愿意反复打开的实用工具。</p>
+        </div>
+        <div class="story-grid">
+          <article class="card story fade-up">
+            <label>场景 A · 理发前一晚</label>
+            <h3>先在手机上把风险降下来。</h3>
+            <p>用户不需要一个绝对答案，她需要的是几个足够靠谱的方向，让自己在第二天走进理发店时不再空白。</p>
+            <div class="timeline">
+              <div class="timeline-item"><strong>打开 App</strong>先测一测自己到底想要什么感觉。</div>
+              <div class="timeline-item"><strong>生成推荐</strong>看到更适合自己的几个方向与效果示意。</div>
+              <div class="timeline-item"><strong>保存带走</strong>收藏结果页，第二天直接拿给理发师沟通。</div>
+            </div>
+          </article>
+          <article class="card story fade-up">
+            <label>场景 B · 沟通困难</label>
+            <h3>不擅长表达的人，也能把需求说得更具体。</h3>
+            <p>很多人并不是挑剔，而是脑海里只有模糊感受。「在理」把这种模糊感翻译成可以交流的发型方向和关键词。</p>
+            <div class="timeline">
+              <div class="timeline-item"><strong>输入偏好</strong>选择显脸小、清爽、温柔或低改动等偏好。</div>
+              <div class="timeline-item"><strong>拿到解释</strong>系统告诉用户这类发型为什么更适合她。</div>
+              <div class="timeline-item"><strong>辅助沟通</strong>用结果页面降低社交压力，而不是临场硬描述。</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 页面示意 -->
+      <section id="pages">
+        <div class="section-head fade-up">
+          <div>
+            <div class="eyebrow">页面结构</div>
+            <h2>第一版五个关键页面，<br>完整覆盖决策闭环。</h2>
+          </div>
+          <p>首页 → 问答 → 推荐 → 效果图 → 收藏导出，每一步都有明确的用户任务。</p>
+        </div>
+        <div class="pages-showcase">
+          <article class="page-mock fade-up">
+            <div class="mock-screen">🏠</div>
+            <h4>首页</h4>
+            <p>核心价值表达与入口按钮，让用户立即理解产品定位。</p>
+          </article>
+          <article class="page-mock fade-up">
+            <div class="mock-screen">💬</div>
+            <h4>问答页</h4>
+            <p>逐步卡片式问题，收集脸型、发量、风格等偏好。</p>
+          </article>
+          <article class="page-mock fade-up">
+            <div class="mock-screen">✦</div>
+            <h4>推荐页</h4>
+            <p>展示 3 个推荐方向，每个附一句适配理由。</p>
+          </article>
+          <article class="page-mock fade-up">
+            <div class="mock-screen">🖼</div>
+            <h4>效果图页</h4>
+            <p>AI 发型图结果，提供「如果剪成这样」的判断依据。</p>
+          </article>
+          <article class="page-mock fade-up">
+            <div class="mock-screen">↓</div>
+            <h4>收藏导出</h4>
+            <p>收藏对比多个结果，导出参考图用于线下沟通。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 商业延伸 -->
+      <section>
+        <div class="section-head fade-up">
+          <div>
+            <div class="eyebrow">后续空间</div>
+            <h2>第一版先解决决策，<br>第二步再连接服务。</h2>
+          </div>
+          <p>先把「适合什么」说准、说清楚，后面接入理发师作品、预约和上门服务都会非常自然。</p>
+        </div>
+        <div class="grid-3">
+          <article class="card fade-up"><div class="feature-copy"><small>短期</small><h3>风格匹配理发师</h3><p>在推荐结果下展示擅长该风格的理发师和门店，让「喜欢这个发型」变成「知道找谁做」。</p></div></article>
+          <article class="card fade-up"><div class="feature-copy"><small>中期</small><h3>预约与需求卡</h3><p>把效果图、关键词和注意事项组合成一张理发需求卡，降低到店沟通成本。</p></div></article>
+          <article class="card fade-up"><div class="feature-copy"><small>长期</small><h3>个性化造型顾问</h3><p>结合发质、脸型、职业风格，把「在理」发展成持续服务形象管理的 AI 助手。</p></div></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer fade-up">
+      <p class="footer-note">「在理」不是让用户随便试玩发型，而是用 AI 帮用户更低成本地做出适合自己的发型决策。本页面为比赛展示用单文件 HTML 互动 Demo，采用 Organic 自然有机风格——暖土色调、流体形态、玻璃质感与推荐理由并重的交互逻辑。</p>
+      <a class="btn primary" href="#intro">回到顶部</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = { face: "oval", volume: "normal", length: "medium", style: "soft", change: "mild" };
+    let wizardStep = 0;
+    let completed = false;
+    let activeRec = 0;
+    let savedItems = new Set();
+
+    const hairStyles = {
+      soft: { class: "long-soft", title: "轻层次锁骨卷" },
+      clean: { class: "short-clean", title: "利落耳下短发" },
+      stylish: { class: "medium-curtain", title: "空气感幕帘层次发" }
+    };
+
+    const recommendations = {
+      soft: [
+        { title: "轻层次锁骨卷", desc: "温柔松弛，保留空气感，自然柔化脸部边界。", reason: "更修饰脸型 · 适合通勤", hair: "long-soft", tags: ["修饰轮廓", "提升轻盈感", "适合日常通勤"] },
+        { title: "微卷中长层次", desc: "在锁骨长度增加柔和卷度，整体更显亲和。", reason: "低改动风险 · 易打理", hair: "wavy-layer", tags: ["自然蓬松", "低维护", "温柔气质"] },
+        { title: "侧分长刘海", desc: "用侧分线条拉长视觉比例，适合想改变又不敢大动的人。", reason: "渐进式改变 · 沟通友好", hair: "medium-curtain", tags: ["视觉拉长", "渐进改变", "沟通明确"] }
+      ],
+      clean: [
+        { title: "利落耳下短发", desc: "强调清爽和结构感，适合想减少厚重感、提升精气神的人。", reason: "干净精神 · 低维护", hair: "short-clean", tags: ["干净精神", "沟通明确", "低维护成本"] },
+        { title: "齐耳 Bob", desc: "线条干净，轮廓清晰，日常打理成本极低。", reason: "结构感强 · 适合方脸柔化", hair: "short-clean", tags: ["轮廓清晰", "日常好打理", "显精神"] },
+        { title: "轻碎短层次", desc: "在短发基础上增加轻微层次，避免过于死板。", reason: "保留清爽 · 增加灵动感", hair: "short-clean", tags: ["层次轻盈", "不显厚重", "适合职场"] }
+      ],
+      stylish: [
+        { title: "空气感幕帘层次发", desc: "视觉上把重心往上提，同时保留包裹感，更显脸小。", reason: "视觉收脸 · 更有造型感", hair: "medium-curtain", tags: ["视觉收脸", "更有造型感", "适合拍照出片"] },
+        { title: "高层次中长发", desc: "通过层次制造纵向流动感，整体更时髦。", reason: "时髦感强 · 适合尝试新风格", hair: "long-soft", tags: ["纵向层次", "时髦流动", "上镜友好"] },
+        { title: "法式慵懒卷", desc: "保留一定长度和卷度，兼顾日常与社交场景。", reason: "风格表达强 · 适合社交", hair: "wavy-layer", tags: ["法式慵懒", "社交友好", "风格鲜明"] }
+      ]
+    };
+
+    const faceNotes = {
+      oval: "你的脸型基础较均衡，推荐会更偏向强化气质和风格表达，而不是过度修饰。",
+      round: "你的脸部线条更柔和，推荐会优先考虑拉长视觉比例与提升纵向层次感。",
+      square: "你的轮廓感更明显，推荐会优先柔化边界，减少整体造型的生硬感。"
+    };
+    const volumeNotes = {
+      low: "考虑到发量偏少，系统会优先保留轻盈蓬松感，避免让发型显得过贴或过薄。",
+      normal: "发量处于正常区间，推荐会兼顾修饰度和日常可打理性。",
+      high: "考虑到发量偏多，推荐会更注意层次和减重感，避免整体显得过厚或过闷。"
+    };
+    const styleNotes = {
+      soft: "去理发店时可以直接说：想要自然蓬松、不过分厚重、能修饰脸侧线条的感觉。",
+      clean: "去理发店时可以直接说：想要更利落清爽、层次明确、好打理但不要太死板。",
+      stylish: "去理发店时可以直接说：想要更有造型感、更显脸小，前侧区需要保留一点包裹和流动。"
+    };
+    const scenarios = {
+      soft: "你更在意温柔、自然和不翻车，希望在真正走进理发店之前，先看到一个稳妥又有把握的方向。",
+      clean: "你这次更希望换完发型后整个人显得干净、利落、精神，不想过度折腾。",
+      stylish: "你愿意尝试一点更有风格的表达，希望在保留日常实用性的同时更上镜。"
+    };
+    const faceLabels = { oval: "鹅蛋脸", round: "圆脸", square: "方脸" };
+    const volLabels = { low: "偏少发量", normal: "正常发量", high: "偏多发量" };
+
+    const els = {
+      title: document.getElementById("resultTitle"),
+      desc: document.getElementById("resultDescription"),
+      label: document.getElementById("resultLabel"),
+      hair: document.getElementById("resultHair"),
+      face: document.getElementById("resultFace"),
+      badge: document.getElementById("badgeText"),
+      tagContainer: document.getElementById("tagContainer"),
+      r1: document.getElementById("reasonOne"),
+      r2: document.getElementById("reasonTwo"),
+      r3: document.getElementById("reasonThree"),
+      scenario: document.getElementById("scenarioText"),
+      recGrid: document.getElementById("recGrid"),
+      exportBar: document.getElementById("exportBar"),
+      savedCount: document.getElementById("savedCount"),
+      toast: document.getElementById("toast"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      progress: document.getElementById("wizardProgress")
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      setTimeout(() => els.toast.classList.remove("show"), 2800);
+    }
+
+    function updateWizardUI() {
+      document.querySelectorAll(".wizard-step").forEach((s, i) => {
+        s.classList.toggle("active", i === wizardStep);
+      });
+      els.progress.querySelectorAll(".wizard-dot").forEach((d, i) => {
+        d.classList.remove("done", "current");
+        if (i < wizardStep) d.classList.add("done");
+        else if (i === wizardStep) d.classList.add("current");
+      });
+      els.prevBtn.disabled = wizardStep === 0;
+      els.nextBtn.textContent = wizardStep === 4 ? "生成推荐 ✦" : "下一步";
+    }
+
+    function getRecs() {
+      return recommendations[state.style];
+    }
+
+    function renderResult() {
+      const recs = getRecs();
+      const rec = recs[activeRec];
+      els.title.textContent = rec.title;
+      els.desc.textContent = rec.desc;
+      els.label.textContent = "当前推荐 · 方案 " + (activeRec + 1);
+      els.hair.className = "hair " + rec.hair;
+      els.face.className = "face " + state.face;
+      els.r1.textContent = faceNotes[state.face];
+      els.r2.textContent = styleNotes[state.style];
+      els.r3.textContent = volumeNotes[state.volume] + " 效果图仅供决策参考，实际效果因发质与手法而异。";
+      els.scenario.textContent = scenarios[state.style];
+      els.badge.textContent = `${faceLabels[state.face]} · ${volLabels[state.volume]} · ${rec.title}`;
+      els.tagContainer.innerHTML = rec.tags.map(t => `<span class="summary-chip">${t}</span>`).join("");
+
+      recs.forEach((r, i) => {
+        document.getElementById(`rec${i}Title`).textContent = r.title;
+        document.getElementById(`rec${i}Desc`).textContent = r.desc;
+        document.getElementById(`rec${i}Reason`).textContent = r.reason;
+      });
+      document.querySelectorAll(".rec-card").forEach((c, i) => c.classList.toggle("active", i === activeRec));
+    }
+
+    function showResults() {
+      completed = true;
+      els.recGrid.style.display = "grid";
+      els.exportBar.style.display = "flex";
+      renderResult();
+      showToast("已生成 3 个推荐方向，点击卡片切换预览");
+    }
+
+    document.querySelectorAll(".chip-wrap").forEach(group => {
+      group.addEventListener("click", e => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        state[group.dataset.group] = chip.dataset.value;
+        group.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        if (completed) renderResult();
+        else els.scenario.textContent = scenarios[state.style] || els.scenario.textContent;
+      });
+    });
+
+    els.prevBtn.addEventListener("click", () => {
+      if (wizardStep > 0) { wizardStep--; updateWizardUI(); }
+    });
+
+    els.nextBtn.addEventListener("click", () => {
+      if (wizardStep < 4) { wizardStep++; updateWizardUI(); }
+      else showResults();
+    });
+
+    document.querySelectorAll(".rec-card").forEach(card => {
+      card.addEventListener("click", () => {
+        if (!completed) return;
+        activeRec = parseInt(card.dataset.rec, 10);
+        renderResult();
+      });
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      if (!completed) return;
+      const key = state.style + "-" + activeRec;
+      if (savedItems.has(key)) {
+        savedItems.delete(key);
+        showToast("已取消收藏");
+      } else {
+        savedItems.add(key);
+        showToast("已收藏「" + getRecs()[activeRec].title + "」");
+      }
+      els.savedCount.textContent = "已收藏 " + savedItems.size + " 个方案";
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (!completed) return;
+      const rec = getRecs()[activeRec];
+      showToast("参考图已导出 · " + rec.title + " · 可拿给理发师沟通");
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("visible"); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".fade-up").forEach(el => observer.observe(el));
+
+    updateWizardUI();
+  </script>
+</body>
+</html>
